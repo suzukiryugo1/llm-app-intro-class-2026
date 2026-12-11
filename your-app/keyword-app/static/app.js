@@ -76,4 +76,40 @@ async function askQuestion(event) {
   }
 }
 
+const loadSourcesButton = document.getElementById('load-sources-button');
+const sourcesStatus = document.getElementById('sources-status');
+const allSourcesList = document.getElementById('all-sources');
+
+async function loadSources() {
+  loadSourcesButton.disabled = true;
+  sourcesStatus.textContent = '資料一覧を読み込んでいます…';
+  allSourcesList.replaceChildren();
+
+  try {
+    const response = await fetch('/api/sources');
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error('資料一覧を取得できませんでした。');
+    }
+
+    for (const source of data.sources) {
+      const item = document.createElement('li');
+      item.textContent = source.name + '：' + source.slide_count + '枚';
+      allSourcesList.appendChild(item);
+    }
+
+    if (data.sources.length === 0) {
+      sourcesStatus.textContent = '登録された資料はありません。';
+    } else {
+      sourcesStatus.textContent = '資料一覧を表示しました。';
+    }
+  } catch (error) {
+    sourcesStatus.textContent = error.message;
+  } finally {
+    loadSourcesButton.disabled = false;
+  }
+}
+
+loadSourcesButton.addEventListener('click', loadSources);
 form.addEventListener('submit', askQuestion);

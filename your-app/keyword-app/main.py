@@ -62,6 +62,23 @@ def load_documents(database):
 documents = load_documents(DATABASE)
 
 app = FastAPI(title='キーワード検索アプリ')
+@app.get('/api/sources')
+def list_sources():
+    """読み込んだ資料ファイルとスライド数を返す。"""
+    source_summary = {}
+
+    for document in documents:
+        source_name = document['source']
+
+        if source_name not in source_summary:
+            source_summary[source_name] = {
+                'name': source_name,
+                'slide_count': 0,
+            }
+
+        source_summary[source_name]['slide_count'] += 1
+
+    return {'sources': list(source_summary.values())}
 
 
 class Question(BaseModel):
